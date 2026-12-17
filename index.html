@@ -1,2 +1,132 @@
 <!doctype html>
- 
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NoomiClone X — Playground</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#090d14;--panel:rgba(15,22,34,.88);--line:rgba(151,180,220,.16);--cyan:#55e6ff;--violet:#a78bfa;--muted:#91a0b7}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui;color:#eef5ff}
+canvas{display:block;position:fixed;inset:0;z-index:0}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(2,5,12,.46) 100%)}
+header{position:fixed;z-index:3;top:20px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.logo{font-size:19px;font-weight:900;letter-spacing:1.6px}.logo b{color:var(--cyan)}.tag{font-size:10px;color:#8da1bc;letter-spacing:2px;margin-top:3px}
+.pill{background:rgba(12,20,32,.76);border:1px solid var(--line);border-radius:999px;padding:10px 15px;font-size:11px;color:#b8c8dd;backdrop-filter:blur(16px)}
+.panel{position:fixed;z-index:3;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px);border-radius:18px;box-shadow:0 18px 60px #0005}
+.left{left:22px;top:100px;width:210px;padding:16px}.right{right:22px;top:100px;width:220px;padding:16px}
+h3{margin:0 0 12px;font-size:11px;letter-spacing:1.8px;color:#91a6c2;text-transform:uppercase}
+.stat{display:flex;justify-content:space-between;font-size:11px;color:#aab8ca;margin:10px 0}.stat strong{color:#f2f7ff;font-variant-numeric:tabular-nums}
+.meter{height:5px;border-radius:9px;background:#273346;overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;width:68%;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:9px}
+button{font:600 11px Inter;border:1px solid var(--line);background:#182438;color:#dce9fb;border-radius:10px;padding:10px 12px;cursor:pointer;transition:.18s}
+button:hover{border-color:#55e6ff88;background:#20354b;transform:translateY(-1px)}button.active{background:linear-gradient(120deg,#1d6476,#44366e);border-color:#6ceaff88;color:white}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.wide{width:100%;margin-top:7px}
+.skinrow{display:flex;gap:7px;flex-wrap:wrap}.swatch{width:27px;height:27px;border-radius:9px;border:2px solid #ffffff30;padding:0}
+.bottom{position:fixed;z-index:3;bottom:20px;left:50%;transform:translateX(-50%);width:min(590px,calc(100% - 32px));padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.keys{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.key{font-size:10px;color:#c4d2e4;background:#263348;border:1px solid #ffffff17;border-radius:6px;padding:5px 7px}.hint{font-size:10px;color:#8fa1b9;line-height:1.5}
+#toast{position:fixed;z-index:5;top:82px;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.25s;background:#122235;border:1px solid #55e6ff55;border-radius:12px;padding:11px 16px;font-size:12px;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#start{position:fixed;z-index:8;inset:0;background:radial-gradient(ellipse at 50% 42%,#17283a 0%,#090d14 66%);display:flex;align-items:center;justify-content:center;text-align:center;transition:.45s}
+.startbox{max-width:520px;padding:30px}.startbox h1{font-size:clamp(36px,8vw,66px);margin:0;letter-spacing:-3px;font-weight:900}.startbox h1 span{color:var(--cyan)}.startbox p{color:#9eafc5;font-size:13px;line-height:1.7;margin:14px 0 24px}.startbox button{padding:14px 25px;font-size:12px;background:linear-gradient(110deg,#126579,#57429a);border:0}
+#start.hidden{opacity:0;pointer-events:none}
+@media(max-width:700px){.left{top:84px;left:10px;width:158px;padding:12px}.right{top:84px;right:10px;width:160px;padding:12px}.panel h3{font-size:9px}.stat{font-size:9px}.bottom{bottom:10px}.hint{display:none}header{top:12px;left:12px;right:12px}}
+</style>
+</head>
+<body>
+<div id="vignette"></div>
+<header><div><div class="logo">NOOMI<b>CLONE</b> X</div><div class="tag">PHYSICS PLAYGROUND / BUILD 0.1</div></div><div class="pill" id="mode">● FREE PLAY</div></header>
+<section class="panel left">
+<h3>Состояние</h3>
+<div class="stat"><span>Баланс</span><strong id="balance">72%</strong></div><div class="meter"><i id="balancebar"></i></div>
+<div class="stat"><span>Скорость</span><strong id="speed">0.0 m/s</strong></div>
+<div class="stat"><span>Очки трюков</span><strong id="score">00000</strong></div>
+<div class="stat"><span>Комбо</span><strong id="combo">x1</strong></div>
+<div class="stat"><span>Персонаж</span><strong id="skinname">NEON</strong></div>
+</section>
+<section class="panel right">
+<h3>Трюки</h3>
+<div class="btnrow"><button data-trick="front">Front flip</button><button data-trick="back">Back flip</button><button data-trick="spin">360° spin</button><button data-trick="twist">Aerial twist</button></div>
+<h3 style="margin-top:18px">Бесплатные скины</h3>
+<div class="skinrow">
+<button class="swatch active" title="Neon" data-skin="0" style="background:#42d9f5"></button>
+<button class="swatch" title="Violet" data-skin="1" style="background:#9c7cff"></button>
+<button class="swatch" title="Lime" data-skin="2" style="background:#a8e85b"></button>
+<button class="swatch" title="Coral" data-skin="3" style="background:#ff806d"></button>
+<button class="swatch" title="Gold" data-skin="4" style="background:#e8c66c"></button>
+</div>
+<button class="wide" id="recover">↺ Поднять персонажа</button>
+<button class="wide" id="reset">⟲ Сбросить позицию</button>
+</section>
+<div class="panel bottom">
+<div><div class="keys"><span class="key">W A S D</span><span class="key">SPACE</span><span class="key">Q / E</span><span class="key">1–4</span></div><div class="hint" style="margin-top:6px">Движение · Прыжок · Вращение · Трюки</div></div>
+<div class="hint" style="text-align:right">R — подняться<br>Мышь — камера</div>
+</div>
+<div id="toast"></div>
+<div id="start"><div class="startbox"><div class="tag">NEXT-GEN PHYSICS SANDBOX</div><h1>NOOMI<span>CLONE</span> X</h1><p>Свободная физическая песочница. Разгоняйся, прыгай, выполняй трюки и экспериментируй с инерцией персонажа.</p><button id="play">ВОЙТИ В ИГРУ&nbsp; →</button><div class="hint" style="margin-top:16px">Для загрузки нужны Three.js и Rapier.js (интернет-подключение).</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+import RAPIER from 'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/+esm';
+await RAPIER.init();
+const $=s=>document.querySelector(s), scene=new THREE.Scene();scene.background=new THREE.Color(0x0a111c);scene.fog=new THREE.Fog(0x0a111c,18,65);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,120);camera.position.set(0,4,8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9dcfff,0x263044,2.1));const sun=new THREE.DirectionalLight(0xffffff,3.2);sun.position.set(-5,10,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const floorMat=new THREE.MeshStandardMaterial({color:0x182535,roughness:.82});const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),floorMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(100,100,0x35516a,0x26394d);grid.position.y=.012;scene.add(grid);
+for(let i=-3;i<=3;i++){let p=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,18),new THREE.MeshBasicMaterial({color:i===0?0x42d9f5:0x2a465d}));p.position.set(i*2,.02,-5);scene.add(p)}
+// Platforms and rails for a small training arena
+function box(x,y,z,sx,sy,sz,color=0x26394b){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshStandardMaterial({color,roughness:.65}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+box(-5,.65,-5,2,.3,2,0x31516a);box(5,1.15,-8,2,.3,2,0x31516a);
+for(let z=-10;z<3;z+=3){let rail=box(-3,1.45,z,.12,.12,2.4,0x59dff2);rail.material.metalness=.65;rail.material.roughness=.3}
+const world=new RAPIER.World({x:0,y:-9.81,z:0});world.integrationParameters.dt=.016;
+const ground=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,-.12,0));world.createCollider(RAPIER.ColliderDesc.cuboid(50,.1,50).setFriction(1.1),ground);
+function physBox(x,y,z,hx,hy,hz){let b=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,y,z));world.createCollider(RAPIER.ColliderDesc.cuboid(hx,hy,hz),b)}
+physBox(-5,.5,-5,1,.15,1);physBox(5,1,-8,1,.15,1);
+const mat=(c,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.42,metalness:metal});
+const skinColors=[0x42d9f5,0x9c7cff,0xa8e85b,0xff806d,0xe8c66c];let skin=0,score=0,combo=1;
+const parts={};const meshes=[];
+function capsuleMesh(name,r,half,color){let g=new THREE.CapsuleGeometry(r,half*2,5,10);let m=new THREE.Mesh(g,mat(color,.12));m.castShadow=true;scene.add(m);parts[name]=m;return m}
+function addBody(name,pos,r,half,mass,color){let rb=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(...pos).setCanSleep(false).setLinearDamping(.18).setAngularDamping(.7));let col=world.createCollider(RAPIER.ColliderDesc.capsule(half,r).setDensity(mass).setFriction(.8).setRestitution(.02),rb);capsuleMesh(name,r,half,color);return rb}
+function addBall(name,pos,r,mass,color){let rb=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(...pos).setCanSleep(false).setLinearDamping(.18).setAngularDamping(.7));world.createCollider(RAPIER.ColliderDesc.ball(r).setDensity(mass).setFriction(.7),rb);let m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(color,.1));m.castShadow=true;scene.add(m);parts[name]=m;return rb}
+const bodies={};
+function joint(a,b,anchorA,anchorB,limits){let jd=RAPIER.JointData.spherical(anchorA,anchorB);let j=world.createImpulseJoint(jd,a,b,true);return j}
+function createCharacter(){
+ const torso=addBody('torso',[0,1.55,0],.22,.34,2,skinColors[skin]);bodies.torso=torso;
+ bodies.head=addBall('head',[0,2.18,0],.17,.65,0xe2bda5);
+ bodies.pelvis=addBody('pelvis',[0,1.05,0],.2,.17,1.4,skinColors[skin]);
+ joint(torso,bodies.head,[0,.36,0],[0,-.17,0]);joint(torso,bodies.pelvis,[0,-.35,0],[0,.17,0]);
+ const limbs=[['upperL',[-.36,1.63,0],.105,.22],['lowerL',[-.48,1.2,0],.085,.2],['upperR',[.36,1.63,0],.105,.22],['lowerR',[.48,1.2,0],.085,.2],['thighL',[-.14,.72,0],.13,.25],['shinL',[-.14,.24,0],.095,.23],['thighR',[.14,.72,0],.13,.25],['shinR',[.14,.24,0],.095,.23]];
+ for(let [n,p,r,h] of limbs){bodies[n]=addBody(n,p,r,h, n.startsWith('thigh')?1.1:.7,skinColors[skin])}
+ joint(torso,bodies.upperL,[-.22,.22,0],[0,.22,0]);joint(bodies.upperL,bodies.lowerL,[0,-.22,0],[0,.2,0]);
+ joint(torso,bodies.upperR,[.22,.22,0],[0,.22,0]);joint(bodies.upperR,bodies.lowerR,[0,-.22,0],[0,.2,0]);
+ joint(bodies.pelvis,bodies.thighL,[-.12,-.1,0],[0,.25,0]);joint(bodies.thighL,bodies.shinL,[0,-.25,0],[0,.23,0]);
+ joint(bodies.pelvis,bodies.thighR,[.12,-.1,0],[0,.25,0]);joint(bodies.thighR,bodies.shinR,[0,-.25,0],[0,.23,0]);
+}
+createCharacter();
+const initial={};for(let k in bodies)initial[k]=bodies[k].translation();
+function sync(){for(let k in bodies){let p=bodies[k].translation(),q=bodies[k].rotation(),m=parts[k];m.position.set(p.x,p.y,p.z);m.quaternion.set(q.x,q.y,q.z,q.w)}}
+let keys={},mouseDown=false,lastX=0,lastY=0,yaw=0,pitch=.15,camDist=6,grounded=false,airTime=0,toastTimer;
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyR')recover();if(e.code==='Digit1')trick('front');if(e.code==='Digit2')trick('back');if(e.code==='Digit3')trick('spin');if(e.code==='Digit4')trick('twist')});
+addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===2){mouseDown=true;lastX=e.clientX;lastY=e.clientY}});addEventListener('pointerup',()=>mouseDown=false);addEventListener('pointermove',e=>{if(mouseDown){yaw-=(e.clientX-lastX)*.006;pitch=Math.max(-.1,Math.min(.8,pitch+(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+function notify(t){let el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1500)}
+function trick(t){let b=bodies.torso;if(t==='front')b.applyTorqueImpulse({x:17,y:0,z:0},true);if(t==='back')b.applyTorqueImpulse({x:-17,y:0,z:0},true);if(t==='spin')b.applyTorqueImpulse({x:0,y:15,z:0},true);if(t==='twist')b.applyTorqueImpulse({x:8,y:13,z:0},true);for(let n of ['upperL','upperR'])bodies[n].applyImpulse({x:0,y:2,z:0},true);score+=250;combo=Math.min(combo+1,12);$('#score').textContent=String(score).padStart(5,'0');$('#combo').textContent='x'+combo;notify(({front:'FRONT FLIP!',back:'BACK FLIP!',spin:'360° SPIN!',twist:'AERIAL TWIST!'})[t])}
+document.querySelectorAll('[data-trick]').forEach(b=>b.onclick=()=>trick(b.dataset.trick));
+document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{skin=+b.dataset.skin;document.querySelectorAll('[data-skin]').forEach(x=>x.classList.toggle('active',x===b));for(let n of ['torso','pelvis','upperL','lowerL','upperR','lowerR','thighL','shinL','thighR','shinR'])parts[n].material.color.setHex(skinColors[skin]);$('#skinname').textContent=['NEON','VIOLET','LIME','CORAL','GOLD'][skin];notify('Скин разблокирован — бесплатно')});
+function recover(){let p=bodies.torso.translation();let base=[p.x,Math.max(1.4,p.y),p.z];for(let n in bodies){let v=bodies[n].translation();bodies[n].setTranslation({x:base[0]+(initial[n].x),y:Math.max(.35,initial[n].y)+Math.max(0,base[1]-1.55),z:base[2]},true);bodies[n].setRotation({x:0,y:0,z:0,w:1},true);bodies[n].setLinvel({x:0,y:0,z:0},true);bodies[n].setAngvel({x:0,y:0,z:0},true)}combo=1;$('#combo').textContent='x1';notify('Персонаж восстановлен')}
+$('#recover').onclick=recover;$('#reset').onclick=()=>{for(let n in bodies){bodies[n].setTranslation(initial[n],true);bodies[n].setRotation({x:0,y:0,z:0,w:1},true);bodies[n].setLinvel({x:0,y:0,z:0},true);bodies[n].setAngvel({x:0,y:0,z:0},true)}score=0;combo=1;$('#score').textContent='00000';$('#combo').textContent='x1';notify('Позиция сброшена')};
+$('#play').onclick=()=>$('#start').classList.add('hidden');
+let last=performance.now(),acc=0;
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.033);last=now;
+ let torso=bodies.torso,p=torso.translation();let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let move=new THREE.Vector3();
+ if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);
+ if(move.lengthSq()>0){move.normalize().multiplyScalar(15*dt);torso.applyImpulse({x:move.x,y:0,z:move.z},true);bodies.pelvis.applyImpulse({x:move.x*.55,y:0,z:move.z*.55},true)}
+ if(keys.Space&&p.y<2.1){torso.applyImpulse({x:0,y:6.5,z:0},true);keys.Space=false;notify('JUMP!')}
+ if(keys.KeyQ)torso.applyTorqueImpulse({x:0,y:7*dt,z:0},true);if(keys.KeyE)torso.applyTorqueImpulse({x:0,y:-7*dt,z:0},true);
+ world.timestep=dt;world.step();sync();
+ let speed=Math.hypot(torso.linvel().x,torso.linvel().z);$('#speed').textContent=speed.toFixed(1)+' m/s';let bal=Math.max(0,Math.min(100,100-Math.abs(torso.rotation().x)*50-Math.abs(torso.rotation().z)*50));$('#balance').textContent=Math.round(bal)+'%';$('#balancebar').style.width=bal+'%';
+ let target=new THREE.Vector3(p.x,p.y+1,p.z);let camOffset=new THREE.Vector3(Math.sin(yaw)*camDist,2.2+pitch*3,Math.cos(yaw)*camDist);camera.position.lerp(target.clone().add(camOffset),.09);camera.lookAt(target);
+ renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
